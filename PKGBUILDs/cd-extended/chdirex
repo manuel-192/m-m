@@ -66,6 +66,8 @@ HandleCdpathMatches() {
 }
 
 Main() {
+    # TODO: options -P and -L (or similar)
+
     local progname=${0##*/}
     local -r saveddirfile="$HOME/.$progname.sav"
     local MULTI_MATCH_ALG=fzf                   # fzf or circle
@@ -99,6 +101,7 @@ EOF
         --) shift ;;
     esac
     case "$1" in
+        ..)           ForgetSaved; echo "$(realpath .)/.." ;;      # handles '..' like 'builtin cd -P ..'
         .* | /* | -*) ForgetSaved; echo "$@" ;;                    # handled by builtin cd
         "")           ForgetSaved; echo "$HOME" ;;
         *)            HandleCdpathMatches "$1" ;;

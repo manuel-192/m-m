@@ -5,7 +5,7 @@
 pkgname=cd-extended
 pkgdesc="cd extended"
 url="https://github.com/manuel-192/m-m/raw/master/PKGBUILDs/$pkgname"
-pkgver=26.11
+pkgver=26.11.1
 pkgrel=1
 
 arch=('any')
@@ -16,7 +16,7 @@ source=(
     # $url/$pkgname
     $url/chdirex
 )
-sha512sums=('5f75acd6768f3cd4fb89712fc6a70660a1315f257901fd894a6251c9211cac91fa0129b05672b26ada4b6db4953c641af575fdb851771f84b7d4a8960e868673')
+sha512sums=('8e0b4bfd60fa125ff685167d8cc7b07d6f2fb528b9f248e54711400b5621d5ddbac6480932c894b423fed4c717a75918e388b5dd6c99ebe5d0e4d2ee665a2195')
 
 package() {
     # source /usr/share/endeavouros/scripts/PackageFunc || return 1
