@@ -26,11 +26,7 @@ COMMON() {
     lines+=("$dd $item $vv $ss")
 }
 
-Main1() {
-    bash $CODEDIR/ups/30/2-asus.bash
-}
-
-Main2() {
+Main() {
     local progname=${0##*/}
     declare -A URLS=()
     local NAME_START=""
@@ -39,23 +35,25 @@ Main2() {
     local FIND_TAIL=""
     local FIX=""
     local FIRST_LINE=""
+    local FAST_COMMAND=""
     local lines=()
+
     # shellcheck disable=1090
     source "/etc/$progname.conf" || exit 1
 
-    F1
-    F2
-
-    {
-        echo "$FIRST_LINE"
-        printf "%s\n" "${lines[@]}"
-    } | column -t | sort -r
-}
-
-Main() {
     case "$1" in
-        --slow)     Main2 ;;
-        --fast | *) Main1 ;;
+        --slow)
+            F1
+            F2
+            {
+                echo "$FIRST_LINE"
+                printf "%s\n" "${lines[@]}"
+            } | column -t | sort -r
+            ;;
+        *)
+            $FAST_COMMAND    # bash $CODEDIR/ups/30/2-asus.bash
+            exit 0
+            ;;
     esac
 }
 
