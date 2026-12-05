@@ -41,20 +41,14 @@ Main() {
     # shellcheck disable=1090
     source "/etc/$progname.conf" || exit 1
 
-    case "$1" in
-        --slow)
-            F1
-            F2
-            {
-                echo "$FIRST_LINE"
-                printf "%s\n" "${lines[@]}"
-            } | column -t | sort -r
-            ;;
-        *)
-            $FAST_COMMAND    # bash $CODEDIR/ups/30/2-asus.bash
-            exit 0
-            ;;
-    esac
+    $FAST_COMMAND && exit 0
+
+    F1
+    F2
+    {
+        echo "$FIRST_LINE"
+        printf "%s\n" "${lines[@]}"
+    } | column -t | sort -r
 }
 
 Main "$@"
