@@ -2,12 +2,14 @@
 
 F1() {
     local item="$NAME_START${ITEMS[0]}"
+    # shellcheck disable=2295
     local iurl="${URLS[${item#$NAME_START}]}"
     COMMON
 }
 
 F2() {
     local item="$NAME_START${ITEMS[1]}"
+    # shellcheck disable=2295
     local iurl="${URLS[${item#$NAME_START}]}"
     COMMON
 }
@@ -24,7 +26,11 @@ COMMON() {
     lines+=("$dd $item $vv $ss")
 }
 
-Main() {
+Main1() {
+    bash $CODEDIR/ups/30/2-asus.bash
+}
+
+Main2() {
     local progname=${0##*/}
     declare -A URLS=()
     local NAME_START=""
@@ -33,7 +39,8 @@ Main() {
     local FIND_TAIL=""
     local FIX=""
     local FIRST_LINE=""
-    local lines=() hdr
+    local lines=()
+    # shellcheck disable=1090
     source "/etc/$progname.conf" || exit 1
 
     F1
@@ -43,6 +50,13 @@ Main() {
         echo "$FIRST_LINE"
         printf "%s\n" "${lines[@]}"
     } | column -t | sort -r
+}
+
+Main() {
+    case "$1" in
+        --slow)     Main2 ;;
+        --fast | *) Main1 ;;
+    esac
 }
 
 Main "$@"
