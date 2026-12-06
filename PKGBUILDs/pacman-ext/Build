@@ -1,9 +1,17 @@
 #!/bin/bash
 
+# shellcheck disable=2162,2086
+
 DIE()         { echo2 "$progname: error:" "$@"; exit 1; }
 echo2()       { echo "$@" >&2; }
-verbose2cmd() { [ $show_commands = yes ] && echo2 "${YELLOW}""===> ""$@""${RESET}"; }
 Cmd()         { verbose2cmd "$*" ; "$@" || DIE "'$*' failed" ; }
+verbose2cmd() {
+    if [ $show_commands = yes ] ; then
+        eos-color info 2
+        echo2 "==>" "$@"
+        eos-color reset 2
+    fi
+}
 
 _Build_pkgname-pkgver-pkgrel() {
     source PKGBUILD
@@ -52,17 +60,11 @@ Build() {
             ;;
     esac
 
-    local -r RED=$'\e[0;91m'         # starts this foreground text color
-    local -r GREEN=$'\e[0;92m'
-    local -r YELLOW=$'\e[0;93m'
-    local -r BLUE=$'\e[0;94m'
-    local -r MAGENTA=$'\e[0;95m'
-    local -r RESET=$'\e[0m'          # back to normal colors
-
     local makepkg_opts=""
     local pacman_opts=""                               # "--asdeps"  # ???
-    local Pkgname="$(_Build_pkgname-pkgver-pkgrel)"
-    local old_pkgs=(${Pkgname}-*.pkg.tar.zst)
+    local Pkgname
+    Pkgname="$(_Build_pkgname-pkgver-pkgrel)"
+    local old_pkgs=("${Pkgname}"-*.pkg.tar.zst)
     local show_commands=yes
     local updatesums=yes
 
@@ -102,13 +104,15 @@ Build() {
     fi
     LANG=C Cmd makepkg -cf $makepkg_opts
 
-    local files=(${Pkgname}-*.pkg.tar.zst)
+    local files=("${Pkgname}"-*.pkg.tar.zst)
 
     [ "${files[*]}" = "${Pkgname}-*.pkg.tar.zst" ] && DIE "nothing was built for '$Pkgname'"
 
     echo "Install ${files[*]}:"
     Cmd sudo pacman $pacman_opts -U "${files[@]}"
-    read -p "  ${YELLOW}-> Delete ${files[*]} (Y/n)? ${RESET}"
+    eos-color warning 2
+    read -p "  -> Delete ${files[*]} (Y/n)? " >&2
+    eos-color reset 2
     case "$REPLY" in
         "" | [yY]*) rm -f "${files[@]}" ;;
     esac
