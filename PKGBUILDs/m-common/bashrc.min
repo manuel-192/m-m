@@ -173,7 +173,9 @@ EOF
         # shellcheck disable=2086
         case "$mode" in
             show) echo "$pkgs" ;;
-            fix)  sudo pacman -Syu $pkgs; sudo paccache -rk2 ;;       # sudo for paccache not really needed...
+            fix)  eos-update $pkgs        # was: sudo pacman -Syu $pkgs
+                  sudo paccache -rk2
+                  ;;
         esac
     }
 
