@@ -13,18 +13,31 @@ PRINTF2() {                        # mainly to be used here!
 bashrc_min_error()   { ECHO2 "==> ${FUNCNAME[1]}: error: $1"   ; }
 bashrc_min_warning() { ECHO2 "==> ${FUNCNAME[1]}: warning: $1" ; }
 
-SetVarToFirstApp() {
-    [ "$2" ] || return 1
-    local -n _variable1=$1
+GetFirstExistingApp() {
     local app
-    shift
     for app in "$@" ; do
-        if [ -x "/bin/${app%% *}" ] ; then
-            _variable1="$app"
+        if which "${app%% *}" &>/dev/null ; then
+            echo -n "$app"
             return 0
         fi
     done
     return 1
+}
+SetVarToFirstApp() {
+    [ "$2" ] || return 1
+    local -n _variable1="$1"
+    shift
+    _variable1=$(GetFirstExistingApp "$@")
+    return $?
+
+    # local app
+    # for app in "$@" ; do
+    #     if [ -x "/bin/${app%% *}" ] ; then
+    #         _variable1="$app"
+    #         return 0
+    #     fi
+    # done
+    # return 1
 }
 
 _PackageCheck() {
@@ -68,8 +81,8 @@ SettingsCommon()
     shopt -s autocd
 
     SetVarToFirstApp PAGER "less" "most"
-    SetVarToFirstApp EDITOR emacs codium   # sets EDITOR to the first existing listed app
-    export LESS="-R"                       # with option -F 'less /sys/power/mem_sleep' fails!
+    SetVarToFirstApp EDITOR emacs kate codium code   # sets EDITOR to the first existing listed app
+    export LESS="-R"                                 # with option -F 'less /sys/power/mem_sleep' fails!
 
     # Set in local ~/.bashrc:
     # ROOTDIR_EOS
@@ -1586,7 +1599,7 @@ EOF
     # Alias chlog              "arch-changelog"
     Alias ci                 "ci -u"
     Alias cls                "clear"
-    Alias codium             "codium -n"
+    # Alias codium             "codium -n"
     Alias complete-packages  "complete -F _complete-packages_"
     Alias curly              "curl --remote-name-all"
     Alias df                 "LANG=C df -hT"
@@ -1598,7 +1611,7 @@ EOF
     Alias inxi               "inxi -z"
     Alias local-repo-manager "local-repo-manager --verbose"
     # Alias ls                 "/bin/ls $(l --get-ls-opts)"
-    Alias md                 "codium"
+    Alias md                 "$(GetFirstExistingApp codium code)"
     Alias nano               "nano -lmi"
     Alias o                  "exo-open"
     Alias package-sizes      "expac -HM -Q '%m|%n' | column -t -s'|' | sort -nr | less"
