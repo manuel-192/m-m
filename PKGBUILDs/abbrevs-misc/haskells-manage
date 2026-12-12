@@ -43,7 +43,9 @@ Options:  -h, --help          This help.
 Pkgnames: ${apps_managed[*]}
 
 If no pkgnames given then all managed apps will be subject to the operation.
+If no operation given then it depends on if the package(s) are installed or not.
 EOF
+                exit 0
                 ;;
             -*) ;;
             *)  printf "%s\n" "${apps_installed[@]}" | grep -q "^$1$" && apps+=("$1") ;;
