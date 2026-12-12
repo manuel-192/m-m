@@ -566,7 +566,7 @@ ASSET_PACKAGE_HOOKS["budgie-control-center"]=_budgie-control-center_hook
 
 ASSET_PACKAGE_HOOKS["yay-bin"]=_yay-bin_hook_test
 ASSET_PACKAGE_HOOKS["brscan4"]=_brscan4_hook
-ASSET_PACKAGE_HOOKS["brother-dcp-l2537dw-printer"]=_brother-dcp-l2537dw-printer_hook
+#ASSET_PACKAGE_HOOKS["brother-dcp-l2537dw-printer"]=_brother-dcp-l2537dw-printer_hook
 #ASSET_PACKAGE_HOOKS["paper-icon-theme-git"]=_paper-icon-theme-git_hook
 
 #ASSET_PACKAGE_HOOKS["archlinux-appstream-data-pamac"]=_archlinux-appstream-data-pamac_hook
