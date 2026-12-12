@@ -4,31 +4,69 @@
 # Do this because of the annoyingly large amount of haskell deps.
 
 Main() {
-    local apps=(
+    local -r progname=${0##*/}
+    local apps_managed=(
         pandoc-cli      # this one takes lots of deps ...
         shellcheck      # useful for emacs and bide ...
     )
     local apps_installed=()
+    local apps=()
+    local -r op_install=(-Syu --needed)
+    local -r op_remove=(-Rsn)
+    local op=()
 
-    readarray -t apps_installed < <(/bin/pacman -Qq "${apps[@]}" 2>/dev/null)
+    readarray -t apps_installed < <(/bin/pacman -Qq "${apps_managed[@]}" 2>/dev/null)
 
-    case "$1" in
-        -i | --info)
-            if [ "${#apps_installed[@]}" -ne 0 ] ; then
-                echo2   "==> Installed out of [${apps[*]}]:"
-                printf2 "      %s\n" "${apps_installed[@]}"
-            else
-                echo2   "==> Installed out of [${apps[*]}]: none."
-            fi
-            exit 0
-            ;;
-    esac
+    while [ "$1" ] ; do
+        case "$1" in
+            pandoc-cli | shellcheck)
+                apps+=("$1")
+                ;;
+            --info)
+                if [ "${#apps_installed[@]}" -ne 0 ] ; then
+                    echo2   "==> Installed out of [${apps[*]}]:"
+                    printf2 "      %s\n" "${apps_installed[@]}"
+                else
+                    echo2   "==> Installed out of [${apps[*]}]: none."
+                fi
+                exit 0
+                ;;
+            -r | --remove)  op=("${op_remove[@]}") ;;
+            -i | --install) op=("${op_install[@]}") ;;
+            -h | --help)
+                cat <<EOF
+Usage:    $progname [options] [pkgname(s)]
+Options:  -h, --help          This help.
+          -r, --remove        Remove given apps.
+          -i, --install       Install given apps.
+          --info              Show which of the managed apps are installed.
+Pkgnames: ${apps_managed[*]}
 
-    if [ "${apps[*]}" = "${apps_installed[*]}" ] ; then
-        sudo /bin/pacman -Rsn "${apps[@]}"
+If no pkgnames given then all managed apps will be subject to the operation.
+EOF
+                ;;
+            -*) ;;
+            *)  printf "%s\n" "${apps_installed[@]}" | grep -q "^$1$" && apps+=("$1") ;;
+        esac
+        shift
+    done
+    if [ -z "${apps[0]}" ] ; then
+        if [ "${apps_installed[0]}" ] ; then
+            [ "${op[0]}" ] || op=("${op_remove[@]}")
+            apps=("${apps_installed[@]}")
+        else
+            [ "${op[0]}" ] || op=("${op_install[@]}")
+            apps=("${apps_managed[@]}")
+        fi
     else
-        sudo /bin/pacman -Syu --needed "${apps[@]}"
+        if [ "${apps_installed[0]}" ] ; then
+            [ "${op[0]}" ] || op=("${op_remove[@]}")
+        else
+            [ "${op[0]}" ] || op=("${op_install[@]}")
+        fi
     fi
+
+    sudo /bin/pacman "${op[@]}" "${apps[@]}"
 }
 
 printf2() { printf  "$@" >&2 ; }
