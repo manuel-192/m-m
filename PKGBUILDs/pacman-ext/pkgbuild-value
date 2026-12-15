@@ -1,0 +1,59 @@
+#!/bin/bash
+
+PrintVarValue() {
+    local varname="$1"
+    local -n _values="$1"
+    case "$multivar" in
+        no)
+            printf "%s\n" "${_values[@]}"
+            ;;
+        yes)
+            printf "%s\n" "$varname"
+            printf "    %s\n" "${_values[@]}"
+            ;;
+    esac
+    
+}
+
+Main() {
+    local -r PKGBUILD="$(realpath .)/PKGBUILD"
+    unset -f pkgver
+    source "$PKGBUILD" || DIE "cannot source '$PKGBUILD'"
+    local varname
+    local multivar=""
+    local count=""
+
+    case "$#" in
+        0) DIE "no variable name(s)" ;;
+        1) multivar=no ;;   # will not indent values
+        *) multivar=yes ;;  # will indent values
+    esac
+
+    for varname in "$@" ; do
+        case "$varname" in
+            pkgver)
+                if declare -F pkgver >/dev/null ; then
+                    echo "==> TODO: $PKGBUILD: handle pkgver()" >&2
+                    if false ; then
+                        updpkgsums
+                        source "$PKGBUILD"
+                    fi
+                else
+                    PrintVarValue "$varname"
+                fi
+                ;;
+            "" | -*)
+                ;;
+            *)
+                PrintVarValue "$varname"
+                ;;
+        esac
+    done
+}
+
+DIE() {
+    echo "==> $progname: error: $1" >&2
+    exit 1
+}
+
+Main "$@"

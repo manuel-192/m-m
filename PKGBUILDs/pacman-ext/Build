@@ -24,7 +24,7 @@ Usage: $progname [makepkg-options | pacman-options | other-options]
        $progname direct-makepkg-options
 
 Makepkg-options:
-       --makepkg=*, -m=*   Give additional options to makepkg.
+       --makepkg=*, -m=*   Give additional options to makepkg. Prefer long options.
 
 Pacman-options:
        --pacman=*,  -p=*   Give additional options to pacman.
@@ -74,6 +74,7 @@ Build() {
             --help      | -h)   Help 0 ;;
             --makepkg=* | -m=*) makepkg_opts="${1#*=}"   ;;
             --pacman=*  | -p=*) pacman_opts="${1#*=}"    ;;
+            "")                 break ;;
             *)                  makepkg_opts="$*"; break ;;   # backwards compatibility!
         esac
         shift
@@ -102,7 +103,11 @@ Build() {
     if [ "$updatesums" = "yes" ] ; then
         Cmd updpkgsums
     fi
-    LANG=C Cmd makepkg -cf $makepkg_opts
+    if [[ "$makepkg_opts" =~ "--syncdeps" ]] ; then
+        echo2 "==> Installing dependencies:"
+    fi
+    # LANG=C Cmd makepkg -cf $makepkg_opts
+    LC_ALL=C Cmd makepkg -cf $makepkg_opts
 
     local files=("${Pkgname}"-*.pkg.tar.zst)
 
