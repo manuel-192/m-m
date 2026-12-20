@@ -46,7 +46,10 @@ HasOption() {
     printf "%s\n" "$@" | grep -wq -- "$opt"
 }
 
-NwInTerminal() { EOS_YAD_TERMINAL="terminator --geometry=1000x1000" RunInTerminalOpt --no-enter-wait "emacs-nw $*"; }
+NwInTerminal() {
+    # EOS_YAD_TERMINAL="terminator --geometry=1000x1000" RunInTerminalOpt --no-enter-wait "emacs-nw $*"
+    RunInTerminalOpt --no-enter-wait "emacs-nw $*"
+}
 
 Main() {
     case "$(whoami)" in
