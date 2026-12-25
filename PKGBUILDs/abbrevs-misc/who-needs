@@ -50,7 +50,7 @@ Main2() {
             -Q | --query | -S | --sync)
                 local pkg pkgs
                 for pkg in "$@" ; do
-                    pkgs=$(LANG=C $helper ${mode} -ii "$pkg") || continue
+                    pkgs=$(LC_ALL=C $helper ${mode} -ii "$pkg") || continue
                     pkgs=$(echo "$pkgs" | grep -w -m1 "^Required By" | sed -E 's|^Required By[ ]+: ||')
                     echo "$pkg:"
                     case "$lines" in
