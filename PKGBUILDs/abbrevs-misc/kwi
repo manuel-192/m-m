@@ -1,0 +1,58 @@
+#!/bin/bash
+
+# Added "+<folder>" as an alternative syntax for: "--workdir <folder>".
+
+KWI() {
+    # For setting the workdir you may use alternative syntax: "+dirname".
+    local args=() dir
+    while [ "$1" ] ; do
+        case "$1" in
+            -h | --help)
+                /bin/kwi --help
+                echo -e "\nAdditional parameters:"
+                echo "  +<folder>                     Same as: --workdir <folder>"
+                return 0
+                ;;
+            +*)
+                dir="${1:1}"
+                if [ "$dir" ] && pushd "$dir" >/dev/null ; then
+                    dir="$PWD"
+                    args=(--workdir "$dir")
+                    popd >/dev/null
+                else
+                    echo "==> function ${FUNCNAME[0]}: warning: dir '$dir' in arg '$1' does not refer to an existing dir, ignored" >&2
+                fi
+                ;;
+            --workdir)
+                dir="$2"
+                shift
+                if [ "$dir" ] && pushd "$dir" >/dev/null ; then
+                    dir="$PWD"
+                    args=(--workdir "$dir")
+                    popd >/dev/null
+                else
+                    echo "==> function ${FUNCNAME[0]}: warning: dir '$dir' with arg --workdir does not refer to an existing dir, ignored" >&2
+                fi
+                ;;
+            --workdir=*)
+                dir="${1#*=}"
+                if [ "$dir" ] && pushd "$dir" >/dev/null ; then
+                    dir="$PWD"
+                    args=(--workdir "$dir")
+                    popd >/dev/null
+                else
+                    echo "==> function ${FUNCNAME[0]}: warning: dir '$dir' with arg --workdir= does not refer to an existing dir, ignored" >&2
+                fi
+                ;;
+            *)
+                args+=("$1")
+                ;;
+        esac
+        shift
+    done
+    local cmd=(/bin/kwi "${args[@]}")
+    echo "${cmd[*]}" >&2
+    "${cmd[@]}" 2>/dev/null
+}
+
+KWI "$@"
