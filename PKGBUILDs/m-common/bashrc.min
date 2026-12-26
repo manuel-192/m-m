@@ -80,8 +80,8 @@ SettingsCommon()
     esac
     shopt -s autocd
 
-    SetVarToFirstApp PAGER "less" "most"
-    SetVarToFirstApp EDITOR emacs kate codium code   # sets EDITOR to the first existing listed app
+    # SetVarToFirstApp PAGER "less" "most"
+    # SetVarToFirstApp EDITOR emacs kate codium code   # sets EDITOR to the first existing listed app
     export LESS="-R"                                 # with option -F 'less /sys/power/mem_sleep' fails!
 
     # Set in local ~/.bashrc:
