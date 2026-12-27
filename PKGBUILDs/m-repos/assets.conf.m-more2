@@ -48,6 +48,8 @@ PKGNAMES+=(
     aur/nvidia-580xx-settings
     aur/nvidia-580xx-utils
 
+    pandoc-bin
+
     aur/samsung-unified-driver
 )
 
@@ -124,6 +126,9 @@ _pkgver_to_github_latest_tag_release() {
     if [ "$(vercmp "$new_pkgver" "$old_pkgver")" -gt 0 ] ; then
         # printf "==> auto-updating PKGBUILD, " >&2
         # printf "# " >&2
+        # echo -n "==> auto-update: $old_pkgver -> $new_pkgver. " >&2
+        echo "==> $old_pkgver -> $new_pkgver available, please check PKGBUILD. " >&2
+        return 1
         sed -i "$PKGBUILD" \
             -e "/^pkgver=/a \pkgver=$new_pkgver   # latest available"
         updpkgsums "$PKGBUILD" 2>/dev/null
