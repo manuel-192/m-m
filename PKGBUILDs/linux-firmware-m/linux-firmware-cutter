@@ -1,0 +1,37 @@
+#!/bin/bash
+
+AddToArray() {
+    local -n _arr="$1"
+    shift
+    local item
+    for item in "$@" ; do
+        printf "%s\n" "${_arr[@]}" | grep -q "$item" || _arr+=("$item")
+    done
+}
+
+Main() {
+    local line
+    local GPUhw=()
+    local OtherHw=()
+    local Fws=()
+
+    readarray -t GPUhw   < <(lspci | grep -P  'VGA|3D|Display')
+    readarray -t OtherHw < <(lspci | grep -vP 'VGA|3D|Display')
+
+    for line in "${GPUhw[@]}" ; do
+        case "$line" in
+            *NVIDIA*) AddToArray Fws linux-firmware-nvidia ;;
+            *AMD*)    AddToArray Fws linux-firmware-amdgpu linux-firmware-radeon ;;
+            *Intel*)  AddToArray Fws linux-firmware-intel ;;
+        esac
+    done
+    for line in "${OtherHw[@]}" ; do
+        case "$line" in
+            *AMD*)    AddToArray Fws linux-firmware-amd ;;
+            *Intel*)  AddToArray Fws linux-firmware-intel ;;
+        esac
+    done
+    printf "%s\n" "${Fws[@]}"
+}
+
+Main "$@"
