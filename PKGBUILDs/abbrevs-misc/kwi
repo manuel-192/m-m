@@ -52,7 +52,7 @@ KWI() {
     done
     local cmd=(/bin/kwi "${args[@]}")
     echo "${cmd[*]}" >&2
-    "${cmd[@]}" 2>/dev/null
+    "${cmd[@]}" 2>/dev/null &
 }
 
 KWI "$@"

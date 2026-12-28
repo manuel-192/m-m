@@ -7,7 +7,7 @@
 pkgname=abbrevs-misc
 pkgdesc="Various short commands"
 url="https://github.com/manuel-192/m-m/raw/master/PKGBUILDs/$pkgname"
-pkgver=26.12.5
+pkgver=26.12.6
 pkgrel=1
 
 arch=('any')
@@ -98,7 +98,7 @@ sha512sums=('381e6c9f0e6cec480ad6098d547e850890f2cbf8ea03080bb5f93366b11684dc290
             '659fe49b69a6d27bc09eca5d0e3258838ab9f44c6ee1566ca0a74e459af2fc9437fd83c6f60f75a0b575eb89bf17b338c099498b0cbfd23f04976e8e9ba66fec'
             '42549baa78017b7056d9e61950aaea526f3141c4c10de2f2f6992a34324649952228267bc6b832d1149b5dd5b8ca48e46e682e45295fa52f9ecb7f8801a8cbff'
             'c6b8586baadf8cce6402e84ea1265886c8cefb4fdaae51472f85e0b961969d519d4a46552db957a8fac4f769cc321c1ac9746051dddd3cb9ced01b5c3a91bbdd'
-            'e177b3d7bbc78e5f47f28aec854ac2a4152ec5f98134bc6e293e26095c4d393f6bca645b4b9005c95d69dc88f58565706fe7f10066a5910d2a178860bcdcb1fd')
+            'fbea545ef9ebfb4d72a5b0884e7b57a748e0de5af15df3c2813016f4ed2bbd86ad2632058e4e75985033785e551dccb73e5fb4a4bdeaf395bf3a772d3fe3c353')
 
 package() {
     local item
