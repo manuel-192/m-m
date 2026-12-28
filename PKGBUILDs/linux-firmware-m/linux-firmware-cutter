@@ -13,22 +13,34 @@ Main() {
     local line
     local GPUhw=()
     local OtherHw=()
-    local Fws=()
+    local Fws=(
+        linux-firmware-other
+    )
 
     readarray -t GPUhw   < <(lspci | grep -P  'VGA|3D|Display')
     readarray -t OtherHw < <(lspci | grep -vP 'VGA|3D|Display')
 
     for line in "${GPUhw[@]}" ; do
         case "$line" in
-            *NVIDIA*) AddToArray Fws linux-firmware-nvidia ;;
             *AMD*)    AddToArray Fws linux-firmware-amdgpu linux-firmware-radeon ;;
             *Intel*)  AddToArray Fws linux-firmware-intel ;;
+            *NVIDIA*) AddToArray Fws linux-firmware-nvidia ;;
         esac
     done
     for line in "${OtherHw[@]}" ; do
         case "$line" in
-            *AMD*)    AddToArray Fws linux-firmware-amd ;;
-            *Intel*)  AddToArray Fws linux-firmware-intel ;;
+            *AMD*)                 AddToArray Fws linux-firmware-amd ;;
+            *Atheros*)             AddToArray Fws linux-firmware-atheros ;;
+            *Broadcom*)            AddToArray Fws linux-firmware-broadcom ;;
+            *Cypress*)             AddToArray Fws linux-firmware-broadcom ;;
+            *Cirrus*)              AddToArray Fws linux-firmware-cirrus ;;
+            *Intel*)               AddToArray Fws linux-firmware-intel ;;
+            *Marvell*)             AddToArray Fws linux-firmware-marvell ;;
+            *Mediatek*)            AddToArray Fws linux-firmware-mediatek ;;
+            *Ralink*)              AddToArray Fws linux-firmware-mediatek ;;
+            *Realtek*)             AddToArray Fws linux-firmware-realtek ;;
+            *Qualcomm*)            AddToArray Fws linux-firmware-qcom ;;
+            *"Texas Instruments"*) AddToArray Fws linux-firmware-ti ;;
         esac
     done
     printf "%s\n" "${Fws[@]}"
